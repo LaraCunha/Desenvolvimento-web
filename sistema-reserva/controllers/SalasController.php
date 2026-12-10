@@ -1,13 +1,13 @@
-
 <?php
+
+// Inicia a sessão para armazenar mensagens temporárias
+session_start();
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Salas.php';
 
 // Cria o objeto da Model
 $sala = new Sala($pdo);
-
-$mensagem = '';
 
 // Verifica se o formulário foi enviado
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -47,7 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $idTipo
             );
 
-            $mensagem = 'Sala cadastrada com sucesso!';
+            // Armazena a mensagem de sucesso na sessão
+            $_SESSION['mensagem'] = 'Sala cadastrada com sucesso!';
         }
 
         // UPDATE - Atualizar sala
@@ -87,7 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $ativa
             );
 
-            $mensagem = 'Sala atualizada com sucesso!';
+            // Armazena a mensagem de sucesso na sessão
+            $_SESSION['mensagem'] = 'Sala atualizada com sucesso!';
         }
 
         // DELETE - Excluir sala
@@ -101,18 +103,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $sala->excluir($id);
 
-            $mensagem = 'Sala excluída com sucesso!';
+            // Armazena a mensagem de sucesso na sessão
+            $_SESSION['mensagem'] = 'Sala excluída com sucesso!';
         }
 
     } catch (PDOException $e) {
 
-        $mensagem = 'Não foi possível realizar a operação. Verifique se existem reservas ou equipamentos vinculados a esta sala.';
+        // Mensagem de erro relacionada ao banco de dados
+        $_SESSION['mensagem'] = 'Erro: Não foi possível realizar a operação. Verifique se existem reservas ou equipamentos vinculados a esta sala.';
 
     } catch (Exception $e) {
 
-        $mensagem = $e->getMessage();
+        // Mensagem de erro de validação
+        $_SESSION['mensagem'] = 'Erro: ' . $e->getMessage();
     }
+
+    // Redireciona para evitar o reenvio do formulário
+    // ao atualizar a página (Post/Redirect/Get)
+    header('Location: SalasController.php', true, 303);
+    exit;
 }
+
+// Recupera a mensagem armazenada na sessão
+$mensagem = $_SESSION['mensagem'] ?? '';
+
+// Remove a mensagem para não aparecer novamente
+// ao atualizar a página
+unset($_SESSION['mensagem']);
 
 // READ - Busca as salas e os tipos cadastrados
 $salas = $sala->listar();

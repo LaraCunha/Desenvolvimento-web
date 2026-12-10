@@ -1,0 +1,581 @@
+/* Cores principais */
+:root {
+    --roxo-principal: #6f42c1;
+    --roxo-escuro: #4b2785;
+    --roxo-claro: #f1eafb;
+    --fundo: #f7f7fb;
+    --texto: #29243a;
+}
+
+/* Configuração geral */
+body {
+    margin: 0;
+    background-color: var(--fundo);
+    color: var(--texto);
+    font-family: Arial, sans-serif;
+}
+
+/* Menu lateral */
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: linear-gradient(
+        180deg,
+        var(--roxo-principal),
+        var(--roxo-escuro)
+    );
+    color: white;
+    padding: 25px 16px;
+    flex-shrink: 0;
+}
+
+/* Logo */
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 40px;
+    padding: 0 10px;
+}
+
+.sidebar-logo i {
+    font-size: 27px;
+}
+
+/* Título do menu */
+.sidebar-section {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #d7c5f5;
+    padding: 0 12px;
+    margin-bottom: 12px;
+}
+
+/* Links */
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    color: #eee6fc;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.sidebar-link i {
+    font-size: 19px;
+}
+
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.sidebar-link.active {
+    background-color: white;
+    color: var(--roxo-principal);
+    font-weight: bold;
+}
+
+/* Área principal */
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Barra superior */
+.topbar {
+    height: 70px;
+    background-color: white;
+    border-bottom: 1px solid #e9e5f0;
+    display: flex;
+    align-items: center;
+    padding: 0 35px;
+}
+
+/* Conteúdo */
+.content-area {
+    padding: 35px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: #777184;
+    margin-bottom: 20px;
+}
+
+/* Cards do painel */
+.dashboard-card {
+    background-color: white;
+    border: 1px solid #eeeaf5;
+    border-radius: 16px;
+    padding: 25px;
+    height: 100%;
+    transition: 0.2s;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(70, 40, 110, 0.08);
+}
+
+.dashboard-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: var(--roxo-claro);
+    color: var(--roxo-principal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.dashboard-card h5 {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.dashboard-card p {
+    color: #777184;
+    font-size: 14px;
+    min-height: 42px;
+}
+
+.dashboard-card a {
+    color: var(--roxo-principal);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.dashboard-card a:hover {
+    color: var(--roxo-escuro);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 75px;
+        padding: 20px 10px;
+    }
+
+    .sidebar-logo span,
+    .sidebar-section,
+    .sidebar-link span {
+        display: none;
+    }
+
+    .sidebar-logo {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 13px 8px;
+    }
+
+    .topbar {
+        padding: 0 20px;
+    }
+
+    .content-area {
+        padding: 20px;
+    }
+}
+
+/* Seções da página de reservas */
+.reserva-page .secao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid #eeeaf5;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(70, 40, 110, .04);
+}
+.reserva-page h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+.reserva-page .campo label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: #453b59;
+}
+.reserva-page form:not(.row) .campo { margin-bottom: 16px; }
+.reserva-page .form-control,
+.reserva-page .form-select {
+    border-color: #ded7eb;
+    border-radius: 9px;
+    padding: 10px 12px;
+}
+.reserva-page .form-select { padding-right: 36px; }
+.reserva-page .form-control:focus,
+.reserva-page .form-select:focus,
+.reserva-page .form-check-input:focus {
+    border-color: var(--roxo-principal);
+    box-shadow: 0 0 0 .2rem rgba(111, 66, 193, .15);
+}
+.reserva-page .form-check-input:checked {
+    background-color: var(--roxo-principal);
+    border-color: var(--roxo-principal);
+}
+/* Personalização dos botões Bootstrap */
+.reserva-page .btn-primary {
+    --bs-btn-bg: var(--roxo-principal);
+    --bs-btn-border-color: var(--roxo-principal);
+    --bs-btn-hover-bg: var(--roxo-escuro);
+    --bs-btn-hover-border-color: var(--roxo-escuro);
+    --bs-btn-active-bg: var(--roxo-escuro);
+    --bs-btn-active-border-color: var(--roxo-escuro);
+    --bs-btn-focus-shadow-rgb: 111, 66, 193;
+    --bs-btn-disabled-bg: var(--roxo-principal);
+    --bs-btn-disabled-border-color: var(--roxo-principal);
+}
+.reserva-page .btn-outline-primary {
+    --bs-btn-color: var(--roxo-principal);
+    --bs-btn-border-color: var(--roxo-principal);
+    --bs-btn-hover-bg: var(--roxo-principal);
+    --bs-btn-hover-border-color: var(--roxo-principal);
+    --bs-btn-active-bg: var(--roxo-escuro);
+    --bs-btn-active-border-color: var(--roxo-escuro);
+    --bs-btn-focus-shadow-rgb: 111, 66, 193;
+}
+.reserva-page .btn { border-radius: 8px; }
+/* Equipamentos e resultados */
+.reserva-page .lista-equipamentos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 15px;
+    background: #faf8fd;
+    border: 1px solid #eeeaf5;
+    border-radius: 10px;
+}
+.reserva-page .lista-equipamentos label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 400;
+}
+.reserva-page .lista-equipamentos input { margin: 0; }
+.reserva-page .resultados-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 16px;
+}
+.reserva-page .sala-card {
+    border: 1px solid #e8e0f3;
+    padding: 20px;
+    border-radius: 14px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+.reserva-page .sala-card h3 { font-size: 19px; color: var(--roxo-escuro); font-weight: 700; }
+.reserva-page .sala-card p { margin-bottom: 8px; }
+.reserva-page .sala-card > .btn { margin-top: auto; align-self: flex-start; }
+.reserva-page details { padding: 12px; margin-top: 12px; background: #faf8fd; border-radius: 9px; }
+.reserva-page summary { color: var(--roxo-principal); cursor: pointer; font-weight: 600; }
+/* Mensagens */
+.reserva-page .mensagem, .reserva-page .semelhantes { padding: 14px 16px; margin-bottom: 20px; border-radius: 10px; }
+.reserva-page .sucesso { background: #eaf7ee; color: #245b35; }
+.reserva-page .erro { background: #fff0f1; color: #842029; }
+.reserva-page .semelhantes { background: #fff3cd; color: #664d03; }
+.reserva-page .semelhantes p { margin: 5px 0 0; }
+.reserva-page .sem-resultados { color: #777184; }
+/* Tabela */
+.reserva-page .table-responsive { border: 1px solid #eeeaf5; border-radius: 12px; }
+.reserva-page .table thead th { background: #f1eafb; color: var(--roxo-escuro); white-space: nowrap; }
+.reserva-page .table td { vertical-align: middle; }
+.reserva-page .table td:last-child { white-space: nowrap; }
+@media (max-width: 768px) {
+    .reserva-page .secao { padding: 16px; }
+}
+
+
+/* ========================================
+   SUBMENU LATERAL DE CADASTROS
+======================================== */
+
+/* Botão que abre e fecha o submenu */
+.sidebar-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Seta de expansão */
+.sidebar-toggle .submenu-arrow {
+    margin-left: auto;
+    font-size: 12px;
+    transition: transform 0.25s ease;
+}
+
+/* Gira a seta quando o submenu está aberto */
+.sidebar-toggle[aria-expanded="true"] .submenu-arrow {
+    transform: rotate(180deg);
+}
+
+/* Destaca o menu quando está expandido */
+.sidebar-toggle[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+/* Organização dos subitens */
+.sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-left: 23px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Subitens menores que os itens principais */
+.sidebar-submenu .sidebar-link {
+    font-size: 14px;
+    padding: 10px 12px;
+}
+
+/* Ícones dos subitens */
+.sidebar-submenu .sidebar-link i {
+    font-size: 16px;
+}
+
+/* Responsividade do submenu */
+@media (max-width: 768px) {
+
+    .sidebar-toggle .submenu-arrow {
+        display: none;
+    }
+
+    .sidebar-submenu {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .sidebar-submenu .sidebar-link {
+        justify-content: center;
+        padding: 10px 8px;
+    }
+}
+
+
+/* ========================================
+   ESTILIZAÇÃO PADRÃO DOS CRUDs
+======================================== */
+
+/* Cards de cadastro e listagem */
+.crud-card {
+    background-color: #ffffff;
+    border: 1px solid #eeeaf5;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 3px 12px rgba(75, 39, 133, 0.04);
+}
+
+/* Título dos cards */
+.crud-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--texto);
+    margin-bottom: 24px;
+}
+
+/* Ícone dos títulos */
+.crud-card-title i {
+    color: var(--roxo-principal);
+    font-size: 22px;
+}
+
+/* Labels dos formulários */
+.crud-card .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto);
+}
+
+/* Campos dos formulários */
+.crud-card .form-control,
+.crud-card .form-select {
+    border: 1px solid #ded9e8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+/* Campos selecionados */
+.crud-card .form-control:focus,
+.crud-card .form-select:focus {
+    border-color: var(--roxo-principal);
+    box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.12);
+}
+
+/* Botão principal roxo */
+.crud-card .btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--roxo-principal);
+    --bs-btn-border-color: var(--roxo-principal);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--roxo-escuro);
+    --bs-btn-hover-border-color: var(--roxo-escuro);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--roxo-escuro);
+    --bs-btn-active-border-color: var(--roxo-escuro);
+    --bs-btn-focus-shadow-rgb: 111, 66, 193;
+}
+
+/* Botão de edição */
+.crud-card .btn-outline-primary {
+    --bs-btn-color: var(--roxo-principal);
+    --bs-btn-border-color: var(--roxo-principal);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--roxo-principal);
+    --bs-btn-hover-border-color: var(--roxo-principal);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--roxo-escuro);
+    --bs-btn-active-border-color: var(--roxo-escuro);
+    --bs-btn-focus-shadow-rgb: 111, 66, 193;
+}
+
+/* Arredondamento dos botões */
+.crud-card .btn {
+    border-radius: 8px;
+}
+
+/* Tabelas */
+.crud-table {
+    --bs-table-color: var(--texto);
+    --bs-table-hover-bg: #f9f6fd;
+    font-size: 14px;
+}
+
+/* Cabeçalho das tabelas */
+.crud-table thead th {
+    background-color: var(--roxo-claro);
+    color: var(--roxo-escuro);
+    font-weight: 600;
+    padding: 14px;
+    border-bottom: none;
+}
+
+/* Células das tabelas */
+.crud-table tbody td {
+    padding: 14px;
+    border-color: #eeeaf5;
+}
+
+/* Coluna de ações */
+.crud-table th:last-child,
+.crud-table td:last-child {
+    width: 120px;
+    white-space: nowrap;
+}
+
+/* Mensagem de listagem vazia */
+.crud-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #777184;
+}
+
+/* Ícone da listagem vazia */
+.crud-empty i {
+    display: block;
+    font-size: 40px;
+    color: var(--roxo-principal);
+    margin-bottom: 12px;
+}
+
+.crud-empty p {
+    margin-bottom: 0;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .crud-card {
+        padding: 16px;
+    }
+
+    .crud-card-title {
+        font-size: 18px;
+    }
+}
+
+/* ========================================
+   EQUIPAMENTOS E ASSOCIAÇÕES
+======================================== */
+
+/* Campo de quantidade na tabela */
+.crud-card .equipamento-quantidade {
+    width: 80px;
+    min-width: 80px;
+    padding: 6px 8px;
+    text-align: center;
+}
+
+/* Mantém os ícones de ação centralizados */
+.crud-table .btn-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+}
+
+/* ========================================
+   NOTIFICAÇÕES DO SISTEMA - TOAST
+======================================== */
+
+.toast-container {
+    z-index: 1090;
+}
+
+.sistema-toast {
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(41, 36, 58, 0.15);
+}
+
+.sistema-toast .toast-header {
+    background-color: #ffffff;
+    padding: 14px 16px;
+    border-bottom: 1px solid #eeeaf5;
+}
+
+.sistema-toast .toast-body {
+    padding: 16px;
+    font-size: 14px;
+    color: var(--texto);
+}
+
+.toast-barra {
+    height: 4px;
+}

@@ -1,4 +1,3 @@
-
 <?php
 // Função para proteger os dados exibidos na página
 $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
@@ -8,160 +7,50 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 <html lang="pt-br">
 
 <head>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reservas de Salas</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            background-color: #f5f5f5;
-        }
-
-        h1, h2 {
-            color: #333;
-        }
-
-        .secao {
-            background: white;
-            padding: 20px;
-            margin-bottom: 25px;
-            border-radius: 8px;
-        }
-
-        .campo {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        input, select, textarea {
-            padding: 9px;
-            width: 100%;
-            max-width: 400px;
-            box-sizing: border-box;
-        }
-
-        input[type="checkbox"] {
-            width: auto;
-        }
-
-        .lista-equipamentos label {
-            display: inline-block;
-            margin-right: 15px;
-            margin-bottom: 8px;
-            font-weight: normal;
-        }
-
-        button, .botao {
-            display: inline-block;
-            padding: 10px 16px;
-            border: none;
-            border-radius: 5px;
-            background: #2864a5;
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        button:hover, .botao:hover {
-            background: #194b80;
-        }
-
-        .sala-card {
-            border: 1px solid #ddd;
-            padding: 18px;
-            margin-bottom: 15px;
-            border-radius: 7px;
-        }
-
-        .mensagem {
-            padding: 12px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-
-        .sucesso {
-            background: #d9f2df;
-            color: #205b2e;
-        }
-
-        .erro {
-            background: #f8d7da;
-            color: #842029;
-        }
-
-        .semelhantes {
-            background: #fff3cd;
-            color: #664d03;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-        }
-
-        .sem-resultados {
-            color: #666;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background: #eee;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
 </head>
 
-<body>
+<body class="reserva-page">
+<div class="d-flex">
+    <?php
+    // Configurações do menu lateral
+    $baseUrl = '../';
+    $paginaAtiva = 'reservas';
 
-    <h1>Reservas de Salas</h1>
+    // Importa o componente
+    require __DIR__ . '/../components/sidebar.php';
+?>
+    <main class="main-content">
+        <header class="topbar"><span class="text-secondary">Sistema de Reservas de Salas</span></header>
+        <div class="content-area">
+            <h1 class="page-title">Reservas de Salas</h1>
+            <p class="page-subtitle">Pesquise salas disponíveis e gerencie suas reservas.</p>
 
-    <p>
-        <a href="../index.php">Voltar ao menu principal</a>
-    </p>
-
-    <!-- MENSAGENS DO CONTROLLER -->
-
-    <?php if ($mensagem !== ''): ?>
-        <div class="mensagem <?= $tipoMensagem === 'sucesso' ? 'sucesso' : 'erro' ?>">
-            <?= $e($mensagem) ?>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($erroPesquisa !== ''): ?>
-        <div class="mensagem erro">
-            <?= $e($erroPesquisa) ?>
-        </div>
-    <?php endif; ?>
-
+    <!-- Componente de notificações -->
+    <?php require __DIR__ . '/../components/toast.php'; ?>
 
     <!-- =================================================
          1. FORMULÁRIO DE PESQUISA
     ================================================== -->
 
-    <section class="secao">
+    <section class="secao" id="card-pesquisa">
 
         <h2>Pesquisar salas disponíveis</h2>
 
-        <form method="GET" action="ReservaController.php">
+        <form method="GET" action="ReservaController.php#card-resultados" class="row g-3">
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="data">Data da reserva *</label>
-                <input
+                <input class="form-control"
                     type="date"
                     id="data"
                     name="data"
@@ -170,9 +59,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 >
             </div>
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="hora_inicio">Hora de início *</label>
-                <input
+                <input class="form-control"
                     type="time"
                     id="hora_inicio"
                     name="hora_inicio"
@@ -181,9 +70,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 >
             </div>
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="hora_fim">Hora de término *</label>
-                <input
+                <input class="form-control"
                     type="time"
                     id="hora_fim"
                     name="hora_fim"
@@ -192,9 +81,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 >
             </div>
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="capacidade">Capacidade mínima</label>
-                <input
+                <input class="form-control"
                     type="number"
                     id="capacidade"
                     name="capacidade"
@@ -204,9 +93,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 >
             </div>
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="id_tipo">Tipo de sala</label>
-                <select id="id_tipo" name="id_tipo">
+                <select class="form-select" id="id_tipo" name="id_tipo">
                     <option value="">Todos os tipos</option>
 
                     <?php foreach ($tiposSala as $tipo): ?>
@@ -221,9 +110,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 </select>
             </div>
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="predio">Prédio</label>
-                <select id="predio" name="predio">
+                <select class="form-select" id="predio" name="predio">
                     <option value="">Todos os prédios</option>
 
                     <?php foreach ($predios as $item): ?>
@@ -238,9 +127,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 </select>
             </div>
 
-            <div class="campo">
+            <div class="campo col-12 col-md-6 col-xl-4">
                 <label for="andar">Andar</label>
-                <select id="andar" name="andar">
+                <select class="form-select" id="andar" name="andar">
                     <option value="">Todos os andares</option>
 
                     <?php foreach ($andares as $item): ?>
@@ -255,7 +144,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 </select>
             </div>
 
-            <div class="campo">
+            <div class="campo col-12">
                 <label>Equipamentos necessários</label>
 
                 <div class="lista-equipamentos">
@@ -264,7 +153,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
                         <label>
                             <input
-                                type="checkbox"
+                                type="checkbox" class="form-check-input"
                                 name="equipamentos[]"
                                 value="<?= $e($equipamento['id_equipamento']) ?>"
                                 <?= in_array(
@@ -286,7 +175,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 </div>
             </div>
 
-            <button type="submit">Pesquisar salas</button>
+            <div class="col-12"><button type="submit" class="btn btn-primary"><i class="bi bi-search me-2"></i>Pesquisar salas</button></div>
 
         </form>
 
@@ -299,7 +188,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
     <?php if ($resultadoPesquisa !== null && $erroPesquisa === ''): ?>
 
-        <section class="secao">
+        <section class="secao" id="card-resultados">
 
             <h2>Resultados da pesquisa</h2>
 
@@ -324,6 +213,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
             <?php if (count($salasEncontradas) > 0): ?>
 
+                <div class="resultados-grid">
                 <?php foreach ($salasEncontradas as $sala): ?>
 
                     <article class="sala-card">
@@ -386,7 +276,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                         <br>
 
                         <a
-                            class="botao"
+                            class="btn btn-primary"
                             href="<?= $e($sala['url_selecionar']) ?>"
                         >
                             Selecionar esta sala
@@ -395,6 +285,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                     </article>
 
                 <?php endforeach; ?>
+                </div>
 
             <?php else: ?>
 
@@ -415,7 +306,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
     <?php if ($salaSelecionada !== null): ?>
 
-        <section class="secao">
+        <section class="secao" id="card-confirmar-reserva">
 
             <h2>Confirmar reserva</h2>
 
@@ -467,7 +358,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 <div class="campo">
                     <label for="finalidade">Finalidade da reserva *</label>
 
-                    <textarea
+                    <textarea class="form-control"
                         id="finalidade"
                         name="finalidade"
                         maxlength="255"
@@ -476,7 +367,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                     ></textarea>
                 </div>
 
-                <button type="submit">
+                <button type="submit" class="btn btn-primary">
                     Confirmar reserva
                 </button>
 
@@ -493,7 +384,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
 <?php if ($reservaEdicao !== null): ?>
 
-    <section class="secao">
+    <section class="secao" id="card-editar-reserva">
 
         <h2>Editar reserva</h2>
 
@@ -508,34 +399,34 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
             >
 
             <div class="campo">
-                <label for="id_sala_edicao">Sala *</label>
+            <label for="id_sala_edicao">Sala *</label>
 
-                <select
-                    id="id_sala_edicao"
-                    name="id_sala"
-                    required
-                >
+            <select class="form-select"
+                id="id_sala_edicao"
+                name="id_sala"
+                required
+            >
 
-                    <?php foreach ($salasAtivas as $sala): ?>
+                <?php foreach ($salasAtivas as $sala): ?>
 
-                        <option
-                            value="<?= $e($sala['id_sala']) ?>"
-                            <?= (int) $reservaEdicao['id_sala'] === (int) $sala['id_sala'] ? 'selected' : '' ?>
-                        >
-                            <?= $e($sala['nome']) ?>
-                            - <?= $e($sala['tipo_sala']) ?>
-                            (<?= $e($sala['predio'] ?: 'Prédio não informado') ?>)
-                        </option>
+                    <option
+                        value="<?= $e($sala['id_sala']) ?>"
+                        <?= (int) $reservaEdicao['id_sala'] === (int) $sala['id_sala'] ? 'selected' : '' ?>
+                    >
+                        <?= $e($sala['nome']) ?>
+                        - <?= $e($sala['tipo_sala']) ?>
+                        | Prédio: <?= $e($sala['predio'] ?: 'Não informado') ?>
+                        | Andar: <?= $e($sala['andar'] ?? 'Não informado') ?>
+                    </option>
 
-                    <?php endforeach; ?>
+                <?php endforeach; ?>
 
-                </select>
-            </div>
-
+            </select>
+        </div>
             <div class="campo">
                 <label for="data_edicao">Data *</label>
 
-                <input
+                <input class="form-control"
                     type="date"
                     id="data_edicao"
                     name="data_reserva"
@@ -547,7 +438,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
             <div class="campo">
                 <label for="inicio_edicao">Hora de início *</label>
 
-                <input
+                <input class="form-control"
                     type="time"
                     id="inicio_edicao"
                     name="hora_inicio"
@@ -559,7 +450,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
             <div class="campo">
                 <label for="fim_edicao">Hora de término *</label>
 
-                <input
+                <input class="form-control"
                     type="time"
                     id="fim_edicao"
                     name="hora_fim"
@@ -571,7 +462,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
             <div class="campo">
                 <label for="finalidade_edicao">Finalidade *</label>
 
-                <textarea
+                <textarea class="form-control"
                     id="finalidade_edicao"
                     name="finalidade"
                     maxlength="255"
@@ -580,13 +471,13 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 ><?= $e($reservaEdicao['finalidade']) ?></textarea>
             </div>
 
-            <button type="submit">
+            <button type="submit" class="btn btn-primary">
                 Salvar alterações
             </button>
 
             <a
-                class="botao"
-                href="ReservaController.php"
+                class="btn btn-outline-secondary"
+                href="ReservaController.php#card-reservas"
             >
                 Voltar
             </a>
@@ -602,13 +493,14 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
          4. LISTAGEM DE RESERVAS
     ================================================== -->
 
-    <section class="secao">
+    <section class="secao" id="card-reservas">
 
         <h2>Reservas cadastradas</h2>
 
         <?php if (count($reservas) > 0): ?>
 
-            <table>
+            <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
 
                 <thead>
                     <tr>
@@ -638,13 +530,13 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                             <td><?= $e($reserva['hora_inicio']) ?></td>
                             <td><?= $e($reserva['hora_fim']) ?></td>
                             <td><?= $e($reserva['finalidade']) ?></td>
-                            <td><?= $e($reserva['status']) ?></td>
+                            <td><span class="badge rounded-pill <?= $reserva['status'] === 'confirmada' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= $e($reserva['status']) ?></span></td>
                             <td>
                                 <?php if ($reserva['status'] === 'confirmada'): ?>
 
                                     <a
-                                        class="botao"
-                                        href="ReservaController.php?editar=<?= $e($reserva['id_reserva']) ?>"
+                                        class="btn btn-sm btn-outline-primary"
+                                        href="ReservaController.php?editar=<?= $e($reserva['id_reserva']) ?>#card-editar-reserva"
                                     >
                                         Editar
                                     </a>
@@ -665,7 +557,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
                                         <button
                                             type="submit"
-                                            style="background-color: #c0392b;"
+                                            class="btn btn-sm btn-outline-danger"
                                         >
                                             Cancelar
                                         </button>
@@ -685,6 +577,7 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
                 </tbody>
 
             </table>
+            </div>
 
         <?php else: ?>
 
@@ -694,5 +587,9 @@ $e = fn($valor) => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 
     </section>
 
+        </div>
+    </main>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

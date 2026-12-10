@@ -1,4 +1,3 @@
-
 <?php
 
 // Endereço do Controller
@@ -10,6 +9,7 @@ function escapar($valor)
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 }
 
+// Verifica se estamos editando um equipamento
 $editando = $equipamentoEdicao !== null;
 
 ?>
@@ -21,496 +21,632 @@ $editando = $equipamentoEdicao !== null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Gerenciar Equipamentos</title>
+    <title>Equipamentos</title>
 
-    <link rel="stylesheet" href="../css/style.css">
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
-    <style>
-        .secao-equipamentos {
-            margin: 30px 0;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-        }
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    >
 
-        .campo {
-            margin-bottom: 15px;
-        }
-
-        .campo label {
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        .campo input,
-        .campo select {
-            width: 100%;
-            max-width: 450px;
-            padding: 9px;
-            box-sizing: border-box;
-        }
-
-        .tabela-equipamentos {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        .tabela-equipamentos th,
-        .tabela-equipamentos td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-
-        .tabela-equipamentos th {
-            background-color: #f2f2f2;
-        }
-
-        .mensagem {
-            padding: 12px;
-            margin: 15px 0;
-            background-color: #e8f5e9;
-            border-radius: 5px;
-        }
-
-        .acoes {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .acoes form {
-            margin: 0;
-        }
-
-        .informacao-sala {
-            color: #555;
-            font-size: 0.9em;
-        }
-
-        .botao-cancelar {
-            margin-left: 8px;
-        }
-    </style>
+    <!-- CSS do sistema -->
+    <link rel="stylesheet" href="../style.css">
 
 </head>
 
 <body>
 
-    <h1>Gerenciar equipamentos</h1>
+<div class="d-flex">
 
-    <?php if ($mensagem !== ''): ?>
-        <div class="mensagem">
-            <?= escapar($mensagem) ?>
-        </div>
-    <?php endif; ?>
+    <?php
+        // Configurações do menu lateral
+        $baseUrl = '../';
+        $paginaAtiva = 'equipamentos';
+
+        // Importa o componente do menu lateral
+        require __DIR__ . '/../components/sidebar.php';
+    ?>
+
+    <!-- Conteúdo principal -->
+    <main class="main-content">
+
+        <!-- Barra superior -->
+        <header class="topbar">
+            <span class="text-secondary">
+                Sistema de Reservas de Salas
+            </span>
+        </header>
+
+        <section class="content-area">
+
+            <!-- Título da página -->
+            <h1 class="page-title">Equipamentos</h1>
+
+            <p class="page-subtitle">
+                Cadastre equipamentos e gerencie suas associações às salas.
+            </p>
+
+            <!-- Componente de notificações -->
+            <?php require __DIR__ . '/../components/toast.php'; ?>
 
 
-    <!-- ====================================== -->
-    <!-- 1. CADASTRAR OU EDITAR EQUIPAMENTO -->
-    <!-- ====================================== -->
+            <!-- ====================================== -->
+            <!-- 1. CADASTRAR OU EDITAR EQUIPAMENTO     -->
+            <!-- ====================================== -->
 
-    <section class="secao-equipamentos">
+            <div class="crud-card mb-4">
 
-        <h2>
-            <?= $editando ? 'Editar equipamento' : 'Cadastrar equipamento' ?>
-        </h2>
+                <h2 class="crud-card-title">
 
-        <form action="<?= escapar($controllerUrl) ?>" method="POST">
+                    <i class="bi <?= $editando ? 'bi-pencil-square' : 'bi-plus-circle' ?>"></i>
 
-            <input
-                type="hidden"
-                name="acao"
-                value="<?= $editando ? 'atualizar' : 'criar' ?>"
-            >
+                    <?= $editando ? 'Editar equipamento' : 'Cadastrar equipamento' ?>
 
-            <?php if ($editando): ?>
-                <input
-                    type="hidden"
-                    name="id_equipamento"
-                    value="<?= escapar($equipamentoEdicao['id_equipamento']) ?>"
-                >
-            <?php endif; ?>
+                </h2>
 
-            <div class="campo">
+                <form action="<?= escapar($controllerUrl) ?>" method="POST">
 
-                <label for="nome">Nome do equipamento:</label>
+                    <!-- Define a ação do Controller -->
+                    <input
+                        type="hidden"
+                        name="acao"
+                        value="<?= $editando ? 'atualizar' : 'criar' ?>"
+                    >
 
-                <input
-                    type="text"
-                    id="nome"
-                    name="nome"
-                    value="<?= $editando ? escapar($equipamentoEdicao['nome']) : '' ?>"
-                    placeholder="Ex.: Projetor multimídia"
-                    required
-                >
+                    <!-- ID utilizado durante a edição -->
+                    <?php if ($editando): ?>
+
+                        <input
+                            type="hidden"
+                            name="id_equipamento"
+                            value="<?= escapar($equipamentoEdicao['id_equipamento']) ?>"
+                        >
+
+                    <?php endif; ?>
+
+                    <div class="row g-3">
+
+                        <!-- Nome do equipamento -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="nome" class="form-label">
+                                Nome do equipamento *
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="nome"
+                                name="nome"
+                                value="<?= $editando ? escapar($equipamentoEdicao['nome']) : '' ?>"
+                                placeholder="Ex.: Projetor multimídia"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Botões do formulário -->
+                        <div class="col-12">
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <button type="submit" class="btn btn-primary">
+
+                                    <i class="bi <?= $editando ? 'bi-check-lg' : 'bi-plus-lg' ?> me-1"></i>
+
+                                    <?= $editando ? 'Salvar alterações' : 'Cadastrar equipamento' ?>
+
+                                </button>
+
+                                <?php if ($editando): ?>
+
+                                    <a
+                                        href="<?= escapar($controllerUrl) ?>"
+                                        class="btn btn-outline-secondary"
+                                    >
+                                        Cancelar edição
+                                    </a>
+
+                                <?php endif; ?>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </form>
 
             </div>
 
-            <button type="submit">
-                <?= $editando ? 'Salvar alterações' : 'Cadastrar equipamento' ?>
-            </button>
 
-            <?php if ($editando): ?>
+            <!-- ====================================== -->
+            <!-- 2. LISTAR EQUIPAMENTOS                 -->
+            <!-- ====================================== -->
 
-                <a
-                    href="<?= escapar($controllerUrl) ?>"
-                    class="botao-cancelar"
-                >
-                    Cancelar edição
-                </a>
+            <div class="crud-card mb-4">
 
-            <?php endif; ?>
+                <h2 class="crud-card-title">
+                    <i class="bi bi-list-ul"></i>
+                    Equipamentos cadastrados
+                </h2>
 
-        </form>
+                <?php if (count($equipamentos) > 0): ?>
 
-    </section>
+                    <div class="table-responsive">
 
+                        <table class="table crud-table table-hover align-middle mb-0">
 
-    <!-- ====================================== -->
-    <!-- 2. LISTAR EQUIPAMENTOS -->
-    <!-- ====================================== -->
+                            <thead>
+                                <tr>
+                                    <th>Equipamento</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
 
-    <section class="secao-equipamentos">
+                            <tbody>
 
-        <h2>Equipamentos cadastrados</h2>
+                                <?php foreach ($equipamentos as $item): ?>
 
-        <?php if (count($equipamentos) > 0): ?>
+                                    <tr>
 
-            <table class="tabela-equipamentos">
+                                        <!-- Nome do equipamento -->
+                                        <td class="fw-semibold">
 
-                <thead>
-                    <tr>
-                        <th>Equipamento</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
+                                            <i class="bi bi-display text-secondary me-2"></i>
 
-                <tbody>
+                                            <?= escapar($item['nome']) ?>
 
-                    <?php foreach ($equipamentos as $item): ?>
+                                        </td>
 
-                        <tr>
+                                        <!-- Ações -->
+                                        <td>
 
-                            <td>
-                                <?= escapar($item['nome']) ?>
-                            </td>
+                                            <div class="d-flex gap-2">
 
-                            <td>
+                                                <!-- Editar equipamento -->
+                                                <a
+                                                    href="<?= escapar($controllerUrl) ?>?editar=<?= escapar($item['id_equipamento']) ?>"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    title="Editar"
+                                                    aria-label="Editar equipamento"
+                                                >
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
 
-                                <div class="acoes">
+                                                <!-- Excluir equipamento -->
+                                                <form
+                                                    action="<?= escapar($controllerUrl) ?>"
+                                                    method="POST"
+                                                    class="m-0"
+                                                    onsubmit="return confirm('Deseja realmente excluir este equipamento e suas associações?');"
+                                                >
 
-                                    <!-- Editar equipamento -->
-                                    <a href="<?= escapar($controllerUrl) ?>?editar=<?= escapar($item['id_equipamento']) ?>">
-                                        <button type="button">Editar</button>
-                                    </a>
+                                                    <input
+                                                        type="hidden"
+                                                        name="acao"
+                                                        value="excluir"
+                                                    >
 
-                                    <!-- Excluir equipamento -->
-                                    <form
-                                        action="<?= escapar($controllerUrl) ?>"
-                                        method="POST"
-                                        onsubmit="return confirm('Deseja realmente excluir este equipamento e suas associações?');"
-                                    >
+                                                    <input
+                                                        type="hidden"
+                                                        name="id_equipamento"
+                                                        value="<?= escapar($item['id_equipamento']) ?>"
+                                                    >
 
-                                        <input
-                                            type="hidden"
-                                            name="acao"
-                                            value="excluir"
-                                        >
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Excluir"
+                                                        aria-label="Excluir equipamento"
+                                                    >
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
 
-                                        <input
-                                            type="hidden"
-                                            name="id_equipamento"
-                                            value="<?= escapar($item['id_equipamento']) ?>"
-                                        >
+                                                </form>
 
-                                        <button type="submit">Excluir</button>
+                                            </div>
 
-                                    </form>
+                                        </td>
 
-                                </div>
+                                    </tr>
 
-                            </td>
+                                <?php endforeach; ?>
 
-                        </tr>
+                            </tbody>
 
-                    <?php endforeach; ?>
+                        </table>
 
-                </tbody>
+                    </div>
 
-            </table>
+                <?php else: ?>
 
-        <?php else: ?>
+                    <div class="crud-empty">
 
-            <p>Nenhum equipamento cadastrado.</p>
+                        <i class="bi bi-inbox"></i>
 
-        <?php endif; ?>
+                        <p>Nenhum equipamento cadastrado.</p>
 
-    </section>
+                    </div>
 
+                <?php endif; ?>
 
-    <!-- ====================================== -->
-    <!-- 3. RELACIONAR EQUIPAMENTO A UMA SALA -->
-    <!-- ====================================== -->
+            </div>
 
-    <section class="secao-equipamentos">
 
-        <h2>Relacionar equipamento a uma sala</h2>
+            <!-- ====================================== -->
+            <!-- 3. RELACIONAR EQUIPAMENTO A UMA SALA  -->
+            <!-- ====================================== -->
 
-        <p>
-            Selecione um equipamento já cadastrado, escolha a sala
-            e informe quantas unidades estão disponíveis nela.
-        </p>
+            <div class="crud-card mb-4" id="card-relacionamento">
 
-        <?php if (count($equipamentos) > 0 && count($salas) > 0): ?>
+                <h2 class="crud-card-title" id="titulo-relacionamento">
+                    <i class="bi bi-link-45deg"></i>
+                    Relacionar equipamento a uma sala
+                </h2>
 
-            <form action="<?= escapar($controllerUrl) ?>" method="POST">
+                <p class="text-secondary small mb-4">
+                    Selecione um equipamento já cadastrado,
+                    escolha a sala e informe quantas unidades
+                    estão disponíveis nela.
+                </p>
 
-                <input
-                    type="hidden"
-                    name="acao"
-                    value="relacionar"
-                >
+                <?php if (count($equipamentos) > 0 && count($salas) > 0): ?>
 
-                <div class="campo">
+                    <form action="<?= escapar($controllerUrl) ?>" method="POST" id="form-relacionamento">
 
-                    <label for="id_equipamento">Equipamento:</label>
+                        <input
+                            type="hidden"
+                            name="acao"
+                            id="acao-relacionamento"
+                            value="relacionar"
+                        >
 
-                    <select
-                        name="id_equipamento"
-                        id="id_equipamento"
-                        required
-                    >
+                        <!-- IDs enviados quando os selects estiverem bloqueados -->
+                        <input type="hidden" name="id_equipamento" id="equipamento-edicao" disabled>
+                        <input type="hidden" name="id_sala" id="sala-edicao" disabled>
 
-                        <option value="">Selecione um equipamento</option>
+                        <div class="row g-3">
 
-                        <?php foreach ($equipamentos as $item): ?>
+                            <!-- Selecionar equipamento -->
+                            <div class="col-12 col-lg-4">
 
-                            <option value="<?= escapar($item['id_equipamento']) ?>">
-                                <?= escapar($item['nome']) ?>
-                            </option>
+                                <label for="id_equipamento" class="form-label">
+                                    Equipamento *
+                                </label>
 
-                        <?php endforeach; ?>
-
-                    </select>
-
-                </div>
-
-
-                <div class="campo">
-
-                    <label for="id_sala">Sala:</label>
-
-                    <select
-                        name="id_sala"
-                        id="id_sala"
-                        required
-                    >
-
-                        <option value="">Selecione uma sala</option>
-
-                        <?php foreach ($salas as $sala): ?>
-
-                            <option value="<?= escapar($sala['id_sala']) ?>">
-
-                                <?= escapar($sala['nome']) ?>
-                                -
-                                Prédio: <?= escapar($sala['predio'] ?: 'Não informado') ?>
-                                -
-                                Andar: <?= escapar($sala['andar'] ?: 'Não informado') ?>
-
-                            </option>
-
-                        <?php endforeach; ?>
-
-                    </select>
-
-                </div>
-
-
-                <div class="campo">
-
-                    <label for="quantidade">Quantidade:</label>
-
-                    <input
-                        type="number"
-                        id="quantidade"
-                        name="quantidade"
-                        min="1"
-                        value="1"
-                        required
-                    >
-
-                </div>
-
-                <button type="submit">
-                    Relacionar à sala
-                </button>
-
-            </form>
-
-        <?php elseif (count($equipamentos) === 0): ?>
-
-            <p>Cadastre um equipamento antes de criar uma associação.</p>
-
-        <?php else: ?>
-
-            <p>Cadastre uma sala antes de criar uma associação.</p>
-
-        <?php endif; ?>
-
-    </section>
-
-
-    <!-- ====================================== -->
-    <!-- 4. LISTAR ASSOCIAÇÕES EXISTENTES -->
-    <!-- ====================================== -->
-
-    <section class="secao-equipamentos">
-
-        <h2>Equipamentos relacionados às salas</h2>
-
-        <?php if (count($associacoesEquipamentos) > 0): ?>
-
-            <table class="tabela-equipamentos">
-
-                <thead>
-                    <tr>
-                        <th>Equipamento</th>
-                        <th>Sala</th>
-                        <th>Prédio</th>
-                        <th>Andar</th>
-                        <th>Quantidade</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    <?php foreach ($associacoesEquipamentos as $associacao): ?>
-
-                        <tr>
-
-                            <td>
-                                <?= escapar($associacao['nome_equipamento']) ?>
-                            </td>
-
-                            <td>
-                                <?= escapar($associacao['nome_sala']) ?>
-                            </td>
-
-                            <td>
-                                <?= escapar($associacao['predio'] ?: 'Não informado') ?>
-                            </td>
-
-                            <td>
-                                <?= escapar($associacao['andar'] ?: 'Não informado') ?>
-                            </td>
-
-                            <td>
-
-                                <!-- Formulário para alterar a quantidade -->
-                                <form
-                                    action="<?= escapar($controllerUrl) ?>"
-                                    method="POST"
-                                    class="acoes"
+                                <select
+                                    class="form-select"
+                                    name="id_equipamento"
+                                    id="id_equipamento"
+                                    required
                                 >
 
-                                    <input
-                                        type="hidden"
-                                        name="acao"
-                                        value="atualizar_quantidade"
-                                    >
+                                    <option value="">
+                                        Selecione um equipamento
+                                    </option>
 
-                                    <input
-                                        type="hidden"
-                                        name="id_equipamento"
-                                        value="<?= escapar($associacao['id_equipamento']) ?>"
-                                    >
+                                    <?php foreach ($equipamentos as $item): ?>
 
-                                    <input
-                                        type="hidden"
-                                        name="id_sala"
-                                        value="<?= escapar($associacao['id_sala']) ?>"
-                                    >
+                                        <option value="<?= escapar($item['id_equipamento']) ?>">
 
-                                    <input
-                                        type="number"
-                                        name="quantidade"
-                                        min="1"
-                                        value="<?= escapar($associacao['quantidade']) ?>"
-                                        required
-                                        style="width: 75px;"
-                                    >
+                                            <?= escapar($item['nome']) ?>
 
-                                    <button type="submit">
-                                        Salvar
-                                    </button>
+                                        </option>
 
-                                </form>
+                                    <?php endforeach; ?>
 
-                            </td>
+                                </select>
 
-                            <td>
+                            </div>
 
-                                <!-- Remover somente a associação -->
-                                <form
-                                    action="<?= escapar($controllerUrl) ?>"
-                                    method="POST"
-                                    onsubmit="return confirm('Deseja remover este equipamento da sala?');"
+                            <!-- Selecionar sala -->
+                            <div class="col-12 col-lg-6">
+
+                                <label for="id_sala" class="form-label">
+                                    Sala *
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    name="id_sala"
+                                    id="id_sala"
+                                    required
                                 >
 
-                                    <input
-                                        type="hidden"
-                                        name="acao"
-                                        value="remover_associacao"
-                                    >
+                                    <option value="">
+                                        Selecione uma sala
+                                    </option>
 
-                                    <input
-                                        type="hidden"
-                                        name="id_equipamento"
-                                        value="<?= escapar($associacao['id_equipamento']) ?>"
-                                    >
+                                    <?php foreach ($salas as $sala): ?>
 
-                                    <input
-                                        type="hidden"
-                                        name="id_sala"
-                                        value="<?= escapar($associacao['id_sala']) ?>"
-                                    >
+                                        <option value="<?= escapar($sala['id_sala']) ?>">
 
-                                    <button type="submit">
-                                        Remover
-                                    </button>
+                                            <?= escapar($sala['nome']) ?>
+                                            -
+                                            Prédio: <?= escapar($sala['predio'] ?: 'Não informado') ?>
+                                            -
+                                            Andar: <?= escapar($sala['andar'] ?: 'Não informado') ?>
 
-                                </form>
+                                        </option>
 
-                            </td>
+                                    <?php endforeach; ?>
 
-                        </tr>
+                                </select>
 
-                    <?php endforeach; ?>
+                            </div>
 
-                </tbody>
+                            <!-- Quantidade -->
+                            <div class="col-12 col-lg-2">
 
-            </table>
+                                <label for="quantidade" class="form-label">
+                                    Quantidade *
+                                </label>
 
-        <?php else: ?>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="quantidade"
+                                    name="quantidade"
+                                    min="1"
+                                    value="1"
+                                    required
+                                >
 
-            <p>Nenhum equipamento relacionado a uma sala.</p>
+                            </div>
 
-        <?php endif; ?>
+                            <!-- Botão de relacionamento -->
+                            <div class="col-12">
 
-    </section>
+                                <button type="submit" class="btn btn-primary" id="botao-relacionamento">
+
+                                    <i class="bi bi-link-45deg me-1"></i>
+
+                                    Relacionar à sala
+
+                                </button>
+
+                                <button type="button" class="btn btn-outline-secondary d-none"
+                                    id="cancelar-relacionamento" onclick="cancelarEdicaoAssociacao()">
+                                    Cancelar edição
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                <?php elseif (count($equipamentos) === 0): ?>
+
+                    <div class="alert alert-warning mb-0">
+
+                        <i class="bi bi-exclamation-circle me-2"></i>
+
+                        Cadastre um equipamento antes de criar uma associação.
+
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="alert alert-warning mb-0">
+
+                        <i class="bi bi-exclamation-circle me-2"></i>
+
+                        Cadastre uma sala antes de criar uma associação.
+
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
 
 
-    <br>
+            <!-- ====================================== -->
+            <!-- 4. LISTAR ASSOCIAÇÕES EXISTENTES      -->
+            <!-- ====================================== -->
 
-    <!-- Voltar ao menu principal -->
-    <a href="../index.php">
-        <button type="button">Voltar ao menu principal</button>
-    </a>
+            <div class="crud-card" id="card-associacoes">
+
+                <h2 class="crud-card-title">
+                    <i class="bi bi-diagram-3"></i>
+                    Equipamentos relacionados às salas
+                </h2>
+
+                <?php if (count($associacoesEquipamentos) > 0): ?>
+
+                    <div class="table-responsive">
+
+                        <table class="table crud-table table-hover align-middle mb-0">
+
+                            <thead>
+                                <tr>
+                                    <th>Equipamento</th>
+                                    <th>Sala</th>
+                                    <th>Prédio</th>
+                                    <th>Andar</th>
+                                    <th>Quantidade</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <?php foreach ($associacoesEquipamentos as $associacao): ?>
+
+                                    <tr>
+
+                                        <!-- Equipamento -->
+                                        <td class="fw-semibold">
+                                            <?= escapar($associacao['nome_equipamento']) ?>
+                                        </td>
+
+                                        <!-- Sala -->
+                                        <td>
+                                            <?= escapar($associacao['nome_sala']) ?>
+                                        </td>
+
+                                        <!-- Prédio -->
+                                        <td>
+                                            <?= escapar($associacao['predio'] ?: 'Não informado') ?>
+                                        </td>
+
+                                        <!-- Andar -->
+                                        <td>
+                                            <?= escapar($associacao['andar'] ?: 'Não informado') ?>
+                                        </td>
+
+                                        <!-- Quantidade de equipamentos na sala -->
+                                        <td>
+                                            <?= escapar($associacao['quantidade']) ?>
+                                        </td>
+
+                                        <!-- Ações -->
+                                        <td>
+
+                                            <div class="d-flex gap-2">
+
+                                                <!-- Editar associação -->
+                                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    title="Editar associação" aria-label="Editar associação"
+                                                    data-equipamento="<?= escapar($associacao['id_equipamento']) ?>"
+                                                    data-sala="<?= escapar($associacao['id_sala']) ?>"
+                                                    data-quantidade="<?= escapar($associacao['quantidade']) ?>"
+                                                    onclick="editarAssociacao(this)">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </button>
+
+                                                <!-- Remover somente a associação -->
+                                                <form
+                                                    action="<?= escapar($controllerUrl) ?>"
+                                                    method="POST"
+                                                    class="m-0"
+                                                    onsubmit="return confirm('Deseja remover este equipamento da sala?');"
+                                                >
+    
+                                                    <input
+                                                        type="hidden"
+                                                        name="acao"
+                                                        value="remover_associacao"
+                                                    >
+    
+                                                    <input
+                                                        type="hidden"
+                                                        name="id_equipamento"
+                                                        value="<?= escapar($associacao['id_equipamento']) ?>"
+                                                    >
+    
+                                                    <input
+                                                        type="hidden"
+                                                        name="id_sala"
+                                                        value="<?= escapar($associacao['id_sala']) ?>"
+                                                    >
+    
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Remover associação"
+                                                        aria-label="Remover associação"
+                                                    >
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+    
+                                                </form>
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="crud-empty">
+
+                        <i class="bi bi-diagram-3"></i>
+
+                        <p>Nenhum equipamento relacionado a uma sala.</p>
+
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- JavaScript do Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Preenche o formulário existente para editar somente a quantidade.
+    function editarAssociacao(botao) {
+        const form = document.getElementById('form-relacionamento');
+        if (!form) return;
+
+        const equipamento = document.getElementById('id_equipamento');
+        const sala = document.getElementById('id_sala');
+        const quantidade = document.getElementById('quantidade');
+        equipamento.value = botao.dataset.equipamento;
+        sala.value = botao.dataset.sala;
+        quantidade.value = botao.dataset.quantidade;
+
+        // Campos desabilitados não são enviados no POST.
+        equipamento.disabled = true;
+        sala.disabled = true;
+        const equipamentoEdicao = document.getElementById('equipamento-edicao');
+        const salaEdicao = document.getElementById('sala-edicao');
+        equipamentoEdicao.value = botao.dataset.equipamento;
+        salaEdicao.value = botao.dataset.sala;
+        equipamentoEdicao.disabled = false;
+        salaEdicao.disabled = false;
+
+        // Reaproveita a ação já implementada no Controller.
+        document.getElementById('acao-relacionamento').value = 'atualizar_quantidade';
+        document.getElementById('titulo-relacionamento').innerHTML =
+            '<i class="bi bi-pencil-square"></i> Editar associação';
+        document.getElementById('botao-relacionamento').innerHTML =
+            '<i class="bi bi-check-lg me-1"></i> Salvar alterações';
+        document.getElementById('cancelar-relacionamento').classList.remove('d-none');
+        document.getElementById('card-relacionamento').scrollIntoView({behavior: 'smooth', block: 'start'});
+        quantidade.focus({preventScroll: true});
+    }
+
+    // Restaura o formulário de criação de associações.
+    function cancelarEdicaoAssociacao() {
+        document.getElementById('form-relacionamento').reset();
+        document.getElementById('id_equipamento').disabled = false;
+        document.getElementById('id_sala').disabled = false;
+        for (const id of ['equipamento-edicao', 'sala-edicao']) {
+            const campo = document.getElementById(id);
+            campo.value = '';
+            campo.disabled = true;
+        }
+        document.getElementById('acao-relacionamento').value = 'relacionar';
+        document.getElementById('titulo-relacionamento').innerHTML =
+            '<i class="bi bi-link-45deg"></i> Relacionar equipamento a uma sala';
+        document.getElementById('botao-relacionamento').innerHTML =
+            '<i class="bi bi-link-45deg me-1"></i> Relacionar à sala';
+        document.getElementById('cancelar-relacionamento').classList.add('d-none');
+    }
+</script>
 
 </body>
 </html>

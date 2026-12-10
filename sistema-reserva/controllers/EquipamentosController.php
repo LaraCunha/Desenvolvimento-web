@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -247,8 +246,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['mensagem'] = 'Erro: ' . $e->getMessage();
     }
 
-    // Redireciona para evitar repetir a operação ao atualizar a página
-    header('Location: EquipamentosController.php');
+
+    // ==========================================
+    // REDIRECIONAMENTO APÓS ENVIO DO FORMULÁRIO
+    // ==========================================
+
+    // Identifica as operações relacionadas às associações
+    $acoesAssociacao = [
+        'relacionar',
+        'atualizar_quantidade',
+        'remover_associacao'
+    ];
+
+    // Define o destino de acordo com a operação realizada
+    if (in_array($acao, $acoesAssociacao, true)) {
+
+        // Redireciona para a segunda tabela da página
+        header(
+            'Location: EquipamentosController.php#card-associacoes',
+            true,
+            303
+        );
+
+    } else {
+
+        // Redireciona para o início da página
+        header(
+            'Location: EquipamentosController.php',
+            true,
+            303
+        );
+    }
+
+    // Encerra o POST para evitar operações duplicadas
+    // ao atualizar a página
     exit;
 }
 

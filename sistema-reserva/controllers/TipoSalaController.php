@@ -1,14 +1,13 @@
-
 <?php
+
+// Inicia a sessão para armazenar mensagens temporárias
+session_start();
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/TipoSala.php';
 
 // Criamos o objeto da Model, passando a conexão com o banco
 $tipoSala = new TipoSala($pdo);
-
-// Mensagem para apresentar na tela
-$mensagem = '';
 
 // Verifica se o formulário foi enviado
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -29,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $tipoSala->criar($nome, $descricao);
 
-            $mensagem = 'Tipo de sala cadastrado com sucesso!';
+            $_SESSION['mensagem'] = 'Tipo de sala cadastrado com sucesso!';
         }
 
         // UPDATE - Atualizar
@@ -49,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $tipoSala->atualizar($id, $nome, $descricao);
 
-            $mensagem = 'Tipo de sala atualizado com sucesso!';
+            $_SESSION['mensagem'] = 'Tipo de sala atualizado com sucesso!';
         }
 
         // DELETE - Excluir
@@ -63,18 +62,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $tipoSala->excluir($id);
 
-            $mensagem = 'Tipo de sala excluído com sucesso!';
+            $_SESSION['mensagem'] = 'Tipo de sala excluído com sucesso!';
         }
 
     } catch (PDOException $e) {
 
-        $mensagem = 'Não foi possível realizar a operação. Verifique se existem salas vinculadas a este tipo.';
+        $_SESSION['mensagem'] = 'Erro: Não foi possível realizar a operação. Verifique se existem salas vinculadas a este tipo.';
 
     } catch (Exception $e) {
 
-        $mensagem = $e->getMessage();
+        $_SESSION['mensagem'] = 'Erro: ' . $e->getMessage();
     }
+
+    // Redireciona para evitar o reenvio do formulário
+    // ao atualizar a página (Post/Redirect/Get)
+    header('Location: TipoSalaController.php', true, 303);
+    exit;
 }
+
+// Recupera a mensagem armazenada na sessão
+$mensagem = $_SESSION['mensagem'] ?? '';
+
+// Remove a mensagem para que ela não apareça novamente
+// ao atualizar a página
+unset($_SESSION['mensagem']);
 
 // READ - Busca todos os tipos de sala
 $tipos = $tipoSala->listar();
